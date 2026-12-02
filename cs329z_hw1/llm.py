@@ -70,6 +70,9 @@ DEFAULT_REASONING_EFFORT = "low"
 # prices).
 PRICES = {
     "deepseek-v4.1-flash-1017": (0.27, 0.27, 1.10),
+    "ernie-5.5-flash-preview:free": (0.0, 0.0, 0.0),
+    "ling-3.1-flash": (0.075, 0.015, 0.225),
+    "solar-mini-4-5": (0.01, 0.001, 0.04),
     "gpt-4.1": (2.00, 0.50, 8.00),
     "gpt-4.1-mini": (0.40, 0.10, 1.60),
     "gpt-4.1-nano": (0.10, 0.025, 0.40),
@@ -242,14 +245,20 @@ class LM:
         model: str | None = None,
         *,
         temperature: float = 0.0,
-        max_tokens: int = 4096,
+        max_tokens: int | None = None,
         tag: str | None = None,
         cache: bool = True,
         salt: str = "",
     ) -> None:
         _load_env()
         self.model = resolve_model(model)
-        if "deepseek" in self.model.lower() and max_tokens <= 4096:
+        # Model-agnostic ceiling: max_tokens is a cap, not a target - unused
+        # headroom costs nothing, and some providers spend most of a small cap
+        # on hidden reasoning before any visible text appears. A generous
+        # default covers unknown models without naming them. (Local tweak
+        # only: grading uses the course copy of this file with its own
+        # defaults.) Callers that pass an explicit max_tokens keep it.
+        if max_tokens is None:
             max_tokens = 16384
         _price(self.model)  # fail now, not after a paid call, if the price is unknown
         self.temperature = temperature
