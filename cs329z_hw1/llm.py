@@ -71,6 +71,7 @@ DEFAULT_REASONING_EFFORT = "low"
 PRICES = {
     "deepseek-v4.1-flash-1017": (0.27, 0.27, 1.10),
     "ernie-5.5-flash-preview:free": (0.0, 0.0, 0.0),
+    "deepseek-v4-flash-0731": (0.0456, 0.035, 0.27),
     "ling-3.1-flash": (0.075, 0.015, 0.225),
     "solar-mini-4-5": (0.01, 0.001, 0.04),
     "gpt-4.1": (2.00, 0.50, 8.00),
